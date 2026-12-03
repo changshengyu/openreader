@@ -1,0 +1,582 @@
+{
+  "secdb": {
+    "main": {
+      "url": "https://secdb.alpinelinux.org/v3.23/main.json",
+      "sha256": "80dedb0bdb4e0447308b27464c7f976d49746f5ecda904d194cc1fbd040b67f5",
+      "lastModified": "Tue, 01 Dec 2026 18:14:46 GMT",
+      "document": {
+        "apkurl": "{{urlprefix}}/{{distroversion}}/{{reponame}}/{{arch}}/{{pkg.name}}-{{pkg.ver}}.apk",
+        "archs": [
+          "aarch64",
+          "armhf",
+          "armv7",
+          "loongarch64",
+          "ppc64le",
+          "riscv64",
+          "s390x",
+          "x86",
+          "x86_64"
+        ],
+        "reponame": "main",
+        "urlprefix": "https://dl-cdn.alpinelinux.org/alpine",
+        "distroversion": "v3.23",
+        "packages": [
+          {
+            "pkg": {
+              "name": "apk-tools",
+              "secfixes": {
+                "2.12.5-r0": [
+                  "CVE-2021-30139"
+                ],
+                "2.12.6-r0": [
+                  "CVE-2021-36159"
+                ]
+              }
+            }
+          },
+          {
+            "pkg": {
+              "name": "busybox",
+              "secfixes": {
+                "0": [
+                  "CVE-2021-42373",
+                  "CVE-2021-42376",
+                  "CVE-2021-42377"
+                ],
+                "1.27.2-r4": [
+                  "CVE-2017-16544",
+                  "CVE-2017-15873",
+                  "CVE-2017-15874"
+                ],
+                "1.28.3-r2": [
+                  "CVE-2018-1000500"
+                ],
+                "1.29.3-r10": [
+                  "CVE-2018-20679"
+                ],
+                "1.30.1-r2": [
+                  "CVE-2019-5747"
+                ],
+                "1.33.0-r5": [
+                  "CVE-2021-28831"
+                ],
+                "1.34.0-r0": [
+                  "CVE-2021-42374",
+                  "CVE-2021-42375",
+                  "CVE-2021-42378",
+                  "CVE-2021-42379",
+                  "CVE-2021-42380",
+                  "CVE-2021-42381",
+                  "CVE-2021-42382",
+                  "CVE-2021-42383",
+                  "CVE-2021-42384",
+                  "CVE-2021-42385",
+                  "CVE-2021-42386"
+                ],
+                "1.35.0-r17": [
+                  "CVE-2022-30065"
+                ],
+                "1.35.0-r7": [
+                  "ALPINE-13661",
+                  "CVE-2022-28391"
+                ],
+                "1.36.1-r2": [
+                  "CVE-2022-48174"
+                ],
+                "1.36.1-r25": [
+                  "CVE-2023-42366"
+                ],
+                "1.36.1-r27": [
+                  "CVE-2023-42363"
+                ],
+                "1.36.1-r30": [
+                  "CVE-2023-42364",
+                  "CVE-2023-42365"
+                ],
+                "1.37.0-r24": [
+                  "CVE-2024-58251"
+                ],
+                "1.37.0-r27": [
+                  "CVE-2025-46394"
+                ],
+                "1.37.0-r31": [
+                  "CVE-2026-140044"
+                ]
+              }
+            }
+          },
+          {
+            "pkg": {
+              "name": "musl",
+              "secfixes": {
+                "1.1.15-r4": [
+                  "CVE-2016-8859"
+                ],
+                "1.1.23-r2": [
+                  "CVE-2019-14697"
+                ],
+                "1.2.2_pre2-r0": [
+                  "CVE-2020-28928"
+                ],
+                "1.2.5-r10": [
+                  "CVE-2025-26519"
+                ],
+                "1.2.5-r22": [
+                  "CVE-2026-6042"
+                ],
+                "1.2.5-r23": [
+                  "CVE-2026-40200"
+                ],
+                "1.2.5-r24": [
+                  "CVE-2026-107891"
+                ]
+              }
+            }
+          },
+          {
+            "pkg": {
+              "name": "openssl",
+              "secfixes": {
+                "0": [
+                  "CVE-2022-1292",
+                  "CVE-2022-2068",
+                  "CVE-2022-2274",
+                  "CVE-2023-0466",
+                  "CVE-2023-4807"
+                ],
+                "1.1.1a-r0": [
+                  "CVE-2018-0734",
+                  "CVE-2018-0735"
+                ],
+                "1.1.1b-r1": [
+                  "CVE-2019-1543"
+                ],
+                "1.1.1d-r1": [
+                  "CVE-2019-1547",
+                  "CVE-2019-1549",
+                  "CVE-2019-1563"
+                ],
+                "1.1.1d-r3": [
+                  "CVE-2019-1551"
+                ],
+                "1.1.1g-r0": [
+                  "CVE-2020-1967"
+                ],
+                "1.1.1i-r0": [
+                  "CVE-2020-1971"
+                ],
+                "1.1.1j-r0": [
+                  "CVE-2021-23841",
+                  "CVE-2021-23840",
+                  "CVE-2021-23839"
+                ],
+                "1.1.1k-r0": [
+                  "CVE-2021-3449",
+                  "CVE-2021-3450"
+                ],
+                "1.1.1l-r0": [
+                  "CVE-2021-3711",
+                  "CVE-2021-3712"
+                ],
+                "3.0.1-r0": [
+                  "CVE-2021-4044"
+                ],
+                "3.0.2-r0": [
+                  "CVE-2022-0778"
+                ],
+                "3.0.3-r0": [
+                  "CVE-2022-1343",
+                  "CVE-2022-1434",
+                  "CVE-2022-1473"
+                ],
+                "3.0.5-r0": [
+                  "CVE-2022-2097"
+                ],
+                "3.0.6-r0": [
+                  "CVE-2022-3358"
+                ],
+                "3.0.7-r0": [
+                  "CVE-2022-3786",
+                  "CVE-2022-3602"
+                ],
+                "3.0.7-r2": [
+                  "CVE-2022-3996"
+                ],
+                "3.0.8-r0": [
+                  "CVE-2022-4203",
+                  "CVE-2022-4304",
+                  "CVE-2022-4450",
+                  "CVE-2023-0215",
+                  "CVE-2023-0216",
+                  "CVE-2023-0217",
+                  "CVE-2023-0286",
+                  "CVE-2023-0401"
+                ],
+                "3.1.0-r1": [
+                  "CVE-2023-0464"
+                ],
+                "3.1.0-r2": [
+                  "CVE-2023-0465"
+                ],
+                "3.1.0-r4": [
+                  "CVE-2023-1255"
+                ],
+                "3.1.1-r0": [
+                  "CVE-2023-2650"
+                ],
+                "3.1.1-r2": [
+                  "CVE-2023-2975"
+                ],
+                "3.1.1-r3": [
+                  "CVE-2023-3446"
+                ],
+                "3.1.2-r0": [
+                  "CVE-2023-3817"
+                ],
+                "3.1.4-r0": [
+                  "CVE-2023-5363"
+                ],
+                "3.1.4-r1": [
+                  "CVE-2023-5678"
+                ],
+                "3.1.4-r3": [
+                  "CVE-2023-6129"
+                ],
+                "3.1.4-r4": [
+                  "CVE-2023-6237"
+                ],
+                "3.1.4-r5": [
+                  "CVE-2024-0727"
+                ],
+                "3.2.1-r2": [
+                  "CVE-2024-2511"
+                ],
+                "3.3.0-r2": [
+                  "CVE-2024-4603"
+                ],
+                "3.3.0-r3": [
+                  "CVE-2024-4741"
+                ],
+                "3.3.1-r1": [
+                  "CVE-2024-5535"
+                ],
+                "3.3.2-r0": [
+                  "CVE-2024-6119"
+                ],
+                "3.3.2-r3": [
+                  "CVE-2024-9143"
+                ],
+                "3.3.2-r5": [
+                  "CVE-2024-13176"
+                ],
+                "3.3.3-r0": [
+                  "CVE-2024-12797"
+                ],
+                "3.5.1-r0": [
+                  "CVE-2025-4575"
+                ],
+                "3.5.10-r0": [
+                  "CVE-2026-84785",
+                  "CVE-2026-84786",
+                  "CVE-2026-107493",
+                  "CVE-2026-107494",
+                  "CVE-2026-120666",
+                  "CVE-2026-121482",
+                  "CVE-2026-124709"
+                ],
+                "3.5.4-r0": [
+                  "CVE-2025-9230",
+                  "CVE-2025-9231",
+                  "CVE-2025-9232"
+                ],
+                "3.5.5-r0": [
+                  "CVE-2025-11187",
+                  "CVE-2025-15467",
+                  "CVE-2025-15468",
+                  "CVE-2025-15469",
+                  "CVE-2025-66199",
+                  "CVE-2025-68160",
+                  "CVE-2025-69418",
+                  "CVE-2025-69419",
+                  "CVE-2025-69420",
+                  "CVE-2025-69421",
+                  "CVE-2026-22795",
+                  "CVE-2026-22796"
+                ],
+                "3.5.6-r0": [
+                  "CVE-2026-2673",
+                  "CVE-2026-28387",
+                  "CVE-2026-28388",
+                  "CVE-2026-28389",
+                  "CVE-2026-28390",
+                  "CVE-2026-31789",
+                  "CVE-2026-31790"
+                ],
+                "3.5.7-r0": [
+                  "CVE-2026-34180",
+                  "CVE-2026-34181",
+                  "CVE-2026-34182",
+                  "CVE-2026-34183",
+                  "CVE-2026-42764",
+                  "CVE-2026-42766",
+                  "CVE-2026-42767",
+                  "CVE-2026-42768",
+                  "CVE-2026-42769",
+                  "CVE-2026-42770",
+                  "CVE-2026-45445",
+                  "CVE-2026-45446",
+                  "CVE-2026-45447",
+                  "CVE-2026-7383",
+                  "CVE-2026-9076"
+                ],
+                "3.5.8-r0": [
+                  "CVE-2026-14456",
+                  "CVE-2026-14457",
+                  "CVE-2026-18798",
+                  "CVE-2026-54874",
+                  "CVE-2026-63072",
+                  "CVE-2026-63073",
+                  "CVE-2026-63074",
+                  "CVE-2026-63075",
+                  "CVE-2026-63076",
+                  "CVE-2026-75803"
+                ],
+                "3.5.9-r1": [
+                  "CVE-2026-88822",
+                  "CVE-2026-88823",
+                  "CVE-2026-95691",
+                  "CVE-2026-95692",
+                  "CVE-2026-107496"
+                ]
+              }
+            }
+          },
+          {
+            "pkg": {
+              "name": "zlib",
+              "secfixes": {
+                "0": [
+                  "CVE-2023-45853",
+                  "CVE-2023-6992"
+                ],
+                "1.2.11-r4": [
+                  "CVE-2018-25032"
+                ],
+                "1.2.12-r2": [
+                  "CVE-2022-37434"
+                ],
+                "1.3.2-r0": [
+                  "CVE-2026-22184",
+                  "CVE-2026-27171"
+                ],
+                "1.3.2-r1": [
+                  "CVE-2026-85091"
+                ],
+                "1.4-r0": [
+                  "CVE-2026-4738"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "community": {
+      "url": "https://secdb.alpinelinux.org/v3.23/community.json",
+      "sha256": "de6a255602988d28a09089502d215957d726ab97acb5f9ee98b61899c2edf021",
+      "lastModified": "Sat, 28 Nov 2026 15:50:38 GMT",
+      "document": {
+        "apkurl": "{{urlprefix}}/{{distroversion}}/{{reponame}}/{{arch}}/{{pkg.name}}-{{pkg.ver}}.apk",
+        "archs": [
+          "aarch64",
+          "armhf",
+          "armv7",
+          "loongarch64",
+          "ppc64le",
+          "riscv64",
+          "s390x",
+          "x86",
+          "x86_64"
+        ],
+        "reponame": "community",
+        "urlprefix": "https://dl-cdn.alpinelinux.org/alpine",
+        "distroversion": "v3.23",
+        "packages": [
+          {
+            "pkg": {
+              "name": "aardvark-dns",
+              "secfixes": {
+                "1.12.2-r0": [
+                  "CVE-2024-8418"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "platforms": {
+    "amd64": {
+      "indexSha256": "bbafd6ac394b1a6250766a29b6d2bd8861d12f6f4ffaa1b5d695d951d232d035",
+      "installed": {
+        "busybox": "C:Q1UZ09L5lo54ZJwW2iR/Nk8T7dfCM=\nP:busybox\nV:1.37.0-r31\nA:x86_64\nS:504729\nI:813480\nT:Size optimized toolbox of many common UNIX utilities\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nD:so:libc.musl-x86_64.so.1\np:cmd:busybox=1.37.0-r31\nr:busybox-initscripts\nF:bin\nR:busybox\na:0:0:755\nZ:Q1uiIM/HhOrf+py83USn7FmPgG0bQ=\nF:etc\nR:securetty\nZ:Q1DinOf6JRpCRgM6vNqjOexd3oSnU=\nF:etc/busybox-paths.d\nR:busybox\nZ:Q1BEo37rIoCv7PSXqjH+IN2nJm1DU=\nF:etc/logrotate.d\nR:acpid\nZ:Q1TylyCINVmnS+A/Tead4vZhE7Bks=\nF:etc/network\nF:etc/network/if-down.d\nF:etc/network/if-post-down.d\nF:etc/network/if-post-up.d\nF:etc/network/if-pre-down.d\nF:etc/network/if-pre-up.d\nF:etc/network/if-up.d\nR:dad\na:0:0:775\nZ:Q13dmbwZfDboqaq5Rjqu69pEp6gCk=\nF:etc/udhcpc\nR:udhcpc.conf\nZ:Q1m8Bp5DQijmykQYSL+3prrCP6FIo=\nF:sbin\nF:usr\nF:usr/sbin\nF:usr/share\nF:usr/share/udhcpc\nR:default.script\na:0:0:755\nZ:Q1we8+bp8eWkvyVyKXf78bRVikdp4=",
+        "busybox-binsh": "C:Q1f7+EMQnHal/FvhiHsdQIso7bAd0=\nP:busybox-binsh\nV:1.37.0-r31\nA:x86_64\nS:1568\nI:1\nT:busybox ash /bin/sh\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nk:100\nD:busybox=1.37.0-r31\np:/bin/sh cmd:sh=1.37.0-r31\nr:busybox-initscripts\nF:bin\nR:sh\na:0:0:777\nZ:Q1pcfTfDNEbNKQc2s1tia7da05M8Q=",
+        "libcrypto3": "C:Q1xCnvaj3A1Xf/Om0JM5nxx/MZoAE=\nP:libcrypto3\nV:3.5.10-r0\nA:x86_64\nS:1981270\nI:5226070\nT:Crypto library from openssl\nU:https://www.openssl.org/\nL:Apache-2.0\no:openssl\nm:Natanael Copa <ncopa@alpinelinux.org>\nt:1796139177\nc:ca300c84a591f8d66fcc58f99b6d72beb42b04c7\nk:100\nD:so:libc.musl-x86_64.so.1\np:so:libcrypto.so.3=3\nr:libcrypto1.1\nF:etc\nF:etc/ssl\nR:ct_log_list.cnf\nZ:Q1olh8TpdAi2QnTl4FK3TjdUiSwTo=\nR:ct_log_list.cnf.dist\nZ:Q1olh8TpdAi2QnTl4FK3TjdUiSwTo=\nR:openssl.cnf\nZ:Q1X/gHDc6qdCBD2BcfmKvpXlq9AuU=\nR:openssl.cnf.dist\nZ:Q1X/gHDc6qdCBD2BcfmKvpXlq9AuU=\nF:etc/ssl/certs\nF:etc/ssl/private\nF:usr\nF:usr/lib\nR:libcrypto.so.3\na:0:0:755\nZ:Q1ThBkIt/BdOJU0lbnNoQbE2EO1XA=\nF:usr/lib/engines-3\nR:afalg.so\na:0:0:755\nZ:Q1cBJ6x6TffC8LyaE7jfLaB64d+ec=\nR:capi.so\na:0:0:755\nZ:Q1ol62GwtWDjbU3nTajne2z/IQycM=\nR:loader_attic.so\na:0:0:755\nZ:Q1VYvUp/kjORC9LGU8IKQ+AOKSUTU=\nR:padlock.so\na:0:0:755\nZ:Q1yphXBD2p24gqqrASx+cc3oRW/wI=\nF:usr/lib/ossl-modules\nR:legacy.so\na:0:0:755\nZ:Q1lzgrB3Vsui5/4dt7bVA9Dr7M6No=",
+        "libssl3": "C:Q18xlzuGZA9d8wIILkzlLDPOwlv6A=\nP:libssl3\nV:3.5.10-r0\nA:x86_64\nS:383417\nI:851832\nT:SSL shared libraries\nU:https://www.openssl.org/\nL:Apache-2.0\no:openssl\nm:Natanael Copa <ncopa@alpinelinux.org>\nt:1796139177\nc:ca300c84a591f8d66fcc58f99b6d72beb42b04c7\nk:100\nD:libcrypto3=3.5.10-r0 so:libc.musl-x86_64.so.1 so:libcrypto.so.3\np:so:libssl.so.3=3\nF:usr\nF:usr/lib\nR:libssl.so.3\na:0:0:755\nZ:Q1y36jr3mK+VJUZbUaRkObh8nHlko=",
+        "ssl_client": "C:Q1V/bQ3m6oaRJa730VLyrU3OPln84=\nP:ssl_client\nV:1.37.0-r31\nA:x86_64\nS:4683\nI:14384\nT:External ssl_client for busybox wget\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nD:so:libc.musl-x86_64.so.1 so:libcrypto.so.3 so:libssl.so.3\np:cmd:ssl_client=1.37.0-r31\ni:busybox=1.37.0-r31 libssl3\nr:busybox-initscripts\nF:usr\nF:usr/bin\nR:ssl_client\na:0:0:755\nZ:Q1t1N2bRwVa+BWWS7PoyVw31gHc9k="
+      }
+    },
+    "arm64": {
+      "indexSha256": "93c4326c71b3146c83dddcb073b3b497e189d3425fb9889db9e0729425e6ea1c",
+      "installed": {
+        "busybox": "C:Q1PcSjkC/CXqytD4FQpMyWv1AEL6E=\nP:busybox\nV:1.37.0-r31\nA:aarch64\nS:521876\nI:928168\nT:Size optimized toolbox of many common UNIX utilities\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nD:so:libc.musl-aarch64.so.1\np:cmd:busybox=1.37.0-r31\nr:busybox-initscripts\nF:bin\nR:busybox\na:0:0:755\nZ:Q1dYTXQ3gpgQwpPiZEdj8DMRmKgZU=\nF:etc\nR:securetty\nZ:Q1DinOf6JRpCRgM6vNqjOexd3oSnU=\nF:etc/busybox-paths.d\nR:busybox\nZ:Q1BEo37rIoCv7PSXqjH+IN2nJm1DU=\nF:etc/logrotate.d\nR:acpid\nZ:Q1TylyCINVmnS+A/Tead4vZhE7Bks=\nF:etc/network\nF:etc/network/if-down.d\nF:etc/network/if-post-down.d\nF:etc/network/if-post-up.d\nF:etc/network/if-pre-down.d\nF:etc/network/if-pre-up.d\nF:etc/network/if-up.d\nR:dad\na:0:0:775\nZ:Q13dmbwZfDboqaq5Rjqu69pEp6gCk=\nF:etc/udhcpc\nR:udhcpc.conf\nZ:Q1m8Bp5DQijmykQYSL+3prrCP6FIo=\nF:sbin\nF:usr\nF:usr/sbin\nF:usr/share\nF:usr/share/udhcpc\nR:default.script\na:0:0:755\nZ:Q1we8+bp8eWkvyVyKXf78bRVikdp4=",
+        "busybox-binsh": "C:Q1SWbdSOlVozOGnRmsotq6jkfy7is=\nP:busybox-binsh\nV:1.37.0-r31\nA:aarch64\nS:1543\nI:1\nT:busybox ash /bin/sh\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nk:100\nD:busybox=1.37.0-r31\np:/bin/sh cmd:sh=1.37.0-r31\nr:busybox-initscripts\nF:bin\nR:sh\na:0:0:777\nZ:Q1pcfTfDNEbNKQc2s1tia7da05M8Q=",
+        "libcrypto3": "C:Q1uXSa6sUhhyxBwd80CFVfhZhHAwE=\nP:libcrypto3\nV:3.5.10-r0\nA:aarch64\nS:2288416\nI:4961766\nT:Crypto library from openssl\nU:https://www.openssl.org/\nL:Apache-2.0\no:openssl\nm:Natanael Copa <ncopa@alpinelinux.org>\nt:1796139177\nc:ca300c84a591f8d66fcc58f99b6d72beb42b04c7\nk:100\nD:so:libc.musl-aarch64.so.1\np:so:libcrypto.so.3=3\nr:libcrypto1.1\nF:etc\nF:etc/ssl\nR:ct_log_list.cnf\nZ:Q1olh8TpdAi2QnTl4FK3TjdUiSwTo=\nR:ct_log_list.cnf.dist\nZ:Q1olh8TpdAi2QnTl4FK3TjdUiSwTo=\nR:openssl.cnf\nZ:Q1X/gHDc6qdCBD2BcfmKvpXlq9AuU=\nR:openssl.cnf.dist\nZ:Q1X/gHDc6qdCBD2BcfmKvpXlq9AuU=\nF:etc/ssl/certs\nF:etc/ssl/private\nF:usr\nF:usr/lib\nR:libcrypto.so.3\na:0:0:755\nZ:Q1x6EPH6YLnZYSgEqwZ+Fw3jY9wZc=\nF:usr/lib/engines-3\nR:afalg.so\na:0:0:755\nZ:Q19hXc1RuJCuL34NwqKC1AFKRwUl4=\nR:capi.so\na:0:0:755\nZ:Q1lYvZESIoJiMafrAGY5M+uYh/iYc=\nR:loader_attic.so\na:0:0:755\nZ:Q1c9dP+u5ZJ/OjOoWAXrr6kUck4tI=\nR:padlock.so\na:0:0:755\nZ:Q1h6+kAW0XYP1yTur823UZ1KtzFGg=\nF:usr/lib/ossl-modules\nR:legacy.so\na:0:0:755\nZ:Q1lbn5yREt1p9XbazWS6lkAXypLCU=",
+        "libssl3": "C:Q1QGgqxFUeDfz6Ais42rLWUAjf00U=\nP:libssl3\nV:3.5.10-r0\nA:aarch64\nS:374381\nI:868240\nT:SSL shared libraries\nU:https://www.openssl.org/\nL:Apache-2.0\no:openssl\nm:Natanael Copa <ncopa@alpinelinux.org>\nt:1796139177\nc:ca300c84a591f8d66fcc58f99b6d72beb42b04c7\nk:100\nD:libcrypto3=3.5.10-r0 so:libc.musl-aarch64.so.1 so:libcrypto.so.3\np:so:libssl.so.3=3\nF:usr\nF:usr/lib\nR:libssl.so.3\na:0:0:755\nZ:Q1fMM3r3m8D1UG5Rgqguko7TPNfrk=",
+        "ssl_client": "C:Q1G2UO7/yZkvveRzpThmCA3IIgHIM=\nP:ssl_client\nV:1.37.0-r31\nA:aarch64\nS:5077\nI:67472\nT:External ssl_client for busybox wget\nU:https://busybox.net/\nL:GPL-2.0-only\no:busybox\nm:Sören Tempel <soeren+alpine@soeren-tempel.net>\nt:1796118840\nc:8c52e01869b07e2731a88b5744d52829974d0fe9\nD:so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3\np:cmd:ssl_client=1.37.0-r31\ni:busybox=1.37.0-r31 libssl3\nr:busybox-initscripts\nF:usr\nF:usr/bin\nR:ssl_client\na:0:0:755\nZ:Q1+zRSp4rf4d8nyxIpaikX+V8/oBI="
+      }
+    }
+  },
+  "apkVersionComparisons": {
+    "1.2.5-r24|1.1.15-r4": ">",
+    "1.2.5-r24|1.1.23-r2": ">",
+    "1.2.5-r24|1.2.2_pre2-r0": ">",
+    "1.2.5-r24|1.2.5-r10": ">",
+    "1.2.5-r24|1.2.5-r22": ">",
+    "1.2.5-r24|1.2.5-r23": ">",
+    "1.2.5-r24|1.2.5-r24": "=",
+    "1.37.0-r30|0": ">",
+    "1.37.0-r30|1.27.2-r4": ">",
+    "1.37.0-r30|1.28.3-r2": ">",
+    "1.37.0-r30|1.29.3-r10": ">",
+    "1.37.0-r30|1.30.1-r2": ">",
+    "1.37.0-r30|1.33.0-r5": ">",
+    "1.37.0-r30|1.34.0-r0": ">",
+    "1.37.0-r30|1.35.0-r17": ">",
+    "1.37.0-r30|1.35.0-r7": ">",
+    "1.37.0-r30|1.36.1-r2": ">",
+    "1.37.0-r30|1.36.1-r25": ">",
+    "1.37.0-r30|1.36.1-r27": ">",
+    "1.37.0-r30|1.36.1-r30": ">",
+    "1.37.0-r30|1.37.0-r24": ">",
+    "1.37.0-r30|1.37.0-r27": ">",
+    "1.37.0-r30|1.37.0-r31": "<",
+    "1.37.0-r31|0": ">",
+    "1.37.0-r31|1.27.2-r4": ">",
+    "1.37.0-r31|1.28.3-r2": ">",
+    "1.37.0-r31|1.29.3-r10": ">",
+    "1.37.0-r31|1.30.1-r2": ">",
+    "1.37.0-r31|1.33.0-r5": ">",
+    "1.37.0-r31|1.34.0-r0": ">",
+    "1.37.0-r31|1.35.0-r17": ">",
+    "1.37.0-r31|1.35.0-r7": ">",
+    "1.37.0-r31|1.36.1-r2": ">",
+    "1.37.0-r31|1.36.1-r25": ">",
+    "1.37.0-r31|1.36.1-r27": ">",
+    "1.37.0-r31|1.36.1-r30": ">",
+    "1.37.0-r31|1.37.0-r24": ">",
+    "1.37.0-r31|1.37.0-r27": ">",
+    "1.37.0-r31|1.37.0-r31": "=",
+    "1.4-r0|0": ">",
+    "1.4-r0|1.2.11-r4": ">",
+    "1.4-r0|1.2.12-r2": ">",
+    "1.4-r0|1.3.2-r0": ">",
+    "1.4-r0|1.3.2-r1": ">",
+    "1.4-r0|1.4-r0": "=",
+    "3.0.8-r0|2.12.5-r0": ">",
+    "3.0.8-r0|2.12.6-r0": ">",
+    "3.5.10-r0|0": ">",
+    "3.5.10-r0|1.1.1a-r0": ">",
+    "3.5.10-r0|1.1.1b-r1": ">",
+    "3.5.10-r0|1.1.1d-r1": ">",
+    "3.5.10-r0|1.1.1d-r3": ">",
+    "3.5.10-r0|1.1.1g-r0": ">",
+    "3.5.10-r0|1.1.1i-r0": ">",
+    "3.5.10-r0|1.1.1j-r0": ">",
+    "3.5.10-r0|1.1.1k-r0": ">",
+    "3.5.10-r0|1.1.1l-r0": ">",
+    "3.5.10-r0|3.0.1-r0": ">",
+    "3.5.10-r0|3.0.2-r0": ">",
+    "3.5.10-r0|3.0.3-r0": ">",
+    "3.5.10-r0|3.0.5-r0": ">",
+    "3.5.10-r0|3.0.6-r0": ">",
+    "3.5.10-r0|3.0.7-r0": ">",
+    "3.5.10-r0|3.0.7-r2": ">",
+    "3.5.10-r0|3.0.8-r0": ">",
+    "3.5.10-r0|3.1.0-r1": ">",
+    "3.5.10-r0|3.1.0-r2": ">",
+    "3.5.10-r0|3.1.0-r4": ">",
+    "3.5.10-r0|3.1.1-r0": ">",
+    "3.5.10-r0|3.1.1-r2": ">",
+    "3.5.10-r0|3.1.1-r3": ">",
+    "3.5.10-r0|3.1.2-r0": ">",
+    "3.5.10-r0|3.1.4-r0": ">",
+    "3.5.10-r0|3.1.4-r1": ">",
+    "3.5.10-r0|3.1.4-r3": ">",
+    "3.5.10-r0|3.1.4-r4": ">",
+    "3.5.10-r0|3.1.4-r5": ">",
+    "3.5.10-r0|3.2.1-r2": ">",
+    "3.5.10-r0|3.3.0-r2": ">",
+    "3.5.10-r0|3.3.0-r3": ">",
+    "3.5.10-r0|3.3.1-r1": ">",
+    "3.5.10-r0|3.3.2-r0": ">",
+    "3.5.10-r0|3.3.2-r3": ">",
+    "3.5.10-r0|3.3.2-r5": ">",
+    "3.5.10-r0|3.3.3-r0": ">",
+    "3.5.10-r0|3.5.1-r0": ">",
+    "3.5.10-r0|3.5.10-r0": "=",
+    "3.5.10-r0|3.5.4-r0": ">",
+    "3.5.10-r0|3.5.5-r0": ">",
+    "3.5.10-r0|3.5.6-r0": ">",
+    "3.5.10-r0|3.5.7-r0": ">",
+    "3.5.10-r0|3.5.8-r0": ">",
+    "3.5.10-r0|3.5.9-r1": ">",
+    "3.5.8-r0|0": ">",
+    "3.5.8-r0|1.1.1a-r0": ">",
+    "3.5.8-r0|1.1.1b-r1": ">",
+    "3.5.8-r0|1.1.1d-r1": ">",
+    "3.5.8-r0|1.1.1d-r3": ">",
+    "3.5.8-r0|1.1.1g-r0": ">",
+    "3.5.8-r0|1.1.1i-r0": ">",
+    "3.5.8-r0|1.1.1j-r0": ">",
+    "3.5.8-r0|1.1.1k-r0": ">",
+    "3.5.8-r0|1.1.1l-r0": ">",
+    "3.5.8-r0|3.0.1-r0": ">",
+    "3.5.8-r0|3.0.2-r0": ">",
+    "3.5.8-r0|3.0.3-r0": ">",
+    "3.5.8-r0|3.0.5-r0": ">",
+    "3.5.8-r0|3.0.6-r0": ">",
+    "3.5.8-r0|3.0.7-r0": ">",
+    "3.5.8-r0|3.0.7-r2": ">",
+    "3.5.8-r0|3.0.8-r0": ">",
+    "3.5.8-r0|3.1.0-r1": ">",
+    "3.5.8-r0|3.1.0-r2": ">",
+    "3.5.8-r0|3.1.0-r4": ">",
+    "3.5.8-r0|3.1.1-r0": ">",
+    "3.5.8-r0|3.1.1-r2": ">",
+    "3.5.8-r0|3.1.1-r3": ">",
+    "3.5.8-r0|3.1.2-r0": ">",
+    "3.5.8-r0|3.1.4-r0": ">",
+    "3.5.8-r0|3.1.4-r1": ">",
+    "3.5.8-r0|3.1.4-r3": ">",
+    "3.5.8-r0|3.1.4-r4": ">",
+    "3.5.8-r0|3.1.4-r5": ">",
+    "3.5.8-r0|3.2.1-r2": ">",
+    "3.5.8-r0|3.3.0-r2": ">",
+    "3.5.8-r0|3.3.0-r3": ">",
+    "3.5.8-r0|3.3.1-r1": ">",
+    "3.5.8-r0|3.3.2-r0": ">",
+    "3.5.8-r0|3.3.2-r3": ">",
+    "3.5.8-r0|3.3.2-r5": ">",
+    "3.5.8-r0|3.3.3-r0": ">",
+    "3.5.8-r0|3.5.1-r0": ">",
+    "3.5.8-r0|3.5.10-r0": "<",
+    "3.5.8-r0|3.5.4-r0": ">",
+    "3.5.8-r0|3.5.5-r0": ">",
+    "3.5.8-r0|3.5.6-r0": ">",
+    "3.5.8-r0|3.5.7-r0": ">",
+    "3.5.8-r0|3.5.8-r0": "=",
+    "3.5.8-r0|3.5.9-r1": "<"
+  }
+}

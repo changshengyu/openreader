@@ -9,7 +9,7 @@ import {evaluateOsInventory, flattenLayers, parseApkDatabase, parseArguments, re
 // installed origins, native apk-tools 3.0.8 comparisons and the signed v3.23 main APKINDEX zlib records.
 const data = name => readFile(new URL(`./testdata/os-apk/${name}`, import.meta.url), 'utf8')
 const now = Date.parse('2026-10-16T12:00:00Z')
-const baseline = JSON.parse(await readFile(new URL('./os-apk-baseline.json', import.meta.url), 'utf8'))
+const releaseBaseline = JSON.parse(await readFile(new URL('./os-apk-baseline.json', import.meta.url), 'utf8'))
 const published = {amd64:await data('fc4692c-linux-amd64-installed'), arm64:await data('fc4692c-linux-arm64-installed')}
 const secdb = {main:JSON.parse(await data('secdb-v3.23-main-subset.json')), community:JSON.parse(await data('secdb-v3.23-community-subset.json'))}
 const native = JSON.parse(await data('apk-version-native.json')).results
@@ -28,6 +28,7 @@ const nativeZlib = JSON.parse(await data('apk-version-native-2026-11-10-zlib.jso
 // Signed v3.23 main APKINDEX records of ca-certificates-bundle 20261020-r0 (NSS 3.131.1, without the emSign G3/C1/C3 roots) and the
 // installed blocks derived from the verified package the way apk-tools 3.0.8 writes them (see installedDerivation in the fixture).
 const caIndex = JSON.parse(await data('ca-certificates-bundle-20261020-r0-apkindex.json'))
+const december = JSON.parse(await data('runtime-secfix-2026-12-01.json'))
 const apkSum = value => `Q1${createHash('sha1').update(value).digest('base64')}`
 const apkArch = arch => arch === 'amd64' ? 'x86_64' : 'aarch64'
 // usr/lib/os-release is owned by alpine-release, so the fixture must be the exact published bytes.
@@ -104,6 +105,49 @@ const publishedPolicy = (names, from = baseline) => {
   })
   return policy
 }
+// Historical cases below use the package identities installed before the December updates.
+const runtimeUpdates = ['busybox', 'busybox-binsh', 'ssl_client', 'libcrypto3', 'libssl3']
+const baseline = publishedPolicy(runtimeUpdates, releaseBaseline)
+
+function decemberInventory(database, policy) {
+  const value = inputs(() => {}, {database, policy, world:policy.world})
+  value.now = Date.parse('2026-12-03T08:00:00Z')
+  value.secdb = december.secdb
+  const versions = new Set([...parseApkDatabase(database('amd64'), 'x86_64').values()].map(pkg => pkg.version))
+  value.comparisons = new Map(Object.entries(december.apkVersionComparisons).filter(([pair]) => versions.has(pair.split('|')[0])))
+  return value
+}
+
+test('December secdb rejects all five affected subpackages in the previous release on both platforms', () => {
+  assert.throws(() => evaluateOsInventory(decemberInventory(candidateDatabase, baseline)), error => {
+    assert.match(error.message, /pending Alpine secfix/)
+    for (const platform of ['linux/amd64', 'linux/arm64']) {
+      for (const name of runtimeUpdates) {
+        const fix = ['libssl3', 'libcrypto3'].includes(name) ? '3.5.8-r0 < 3.5.10-r0' : '1.37.0-r30 < 1.37.0-r31'
+        assert.ok(error.message.includes(`${platform} ${name} ${fix}`))
+      }
+    }
+    return true
+  })
+})
+
+test('signed December package identities and files on both platforms pass the current release policy', () => {
+  const database = arch => {
+    const blocks = candidateDatabase(arch).trim().split('\n\n').map(block => {
+      const name = /^P:(.+)$/m.exec(block)[1]
+      return december.platforms[arch].installed[name] ?? block
+    })
+    return `${blocks.join('\n\n')}\n\n`
+  }
+  for (const name of runtimeUpdates) {
+    const version = ['libssl3', 'libcrypto3'].includes(name) ? '3.5.10-r0' : '1.37.0-r31'
+    assert.ok(releaseBaseline.world.includes(`${name}=${version}`), `missing pin for ${name}`)
+  }
+  const result = evaluateOsInventory(decemberInventory(database, releaseBaseline))
+  assert.equal(result.status, 'pass-with-unknown-origins')
+  assert.deepEqual(result.platforms.map(p => [p.platform, p.packages]), [['linux/amd64',16], ['linux/arm64',16]])
+  assert.deepEqual(result.modifiedFiles, ['etc/shadow'])
+})
 // The 74cf0d0 release (2026-11-10): zlib 1.4-r0 and musl 1.2.5-r24 with the base's own CA bundle 20260909-r0.
 const releasedPolicy = publishedPolicy(['ca-certificates-bundle'])
 // The 2026-10-22 release: both earlier build-time fixes, zlib at the signed 1.3.2-r1.
@@ -449,12 +493,15 @@ test('release workflow builds both validation images and runs the OS gate before
     assert.ok(arm64Step.includes(line), line)
   assert.ok(!source.slice(tests, publish).includes('continue-on-error'))
 })
-test('runtime Dockerfile installs only the exact signed zlib, musl and CA bundle fixes at build time', async () => {
+test('runtime Dockerfile installs exactly the reviewed package pins at build time', async () => {
   const source = await readFile(new URL('../Dockerfile', import.meta.url), 'utf8')
   const runtime = source.slice(source.lastIndexOf('\nFROM '))
-  assert.ok(runtime.startsWith(`\nFROM ${baseline.baseImage}\n`))
-  const apk = runtime.split('\n').filter(line => /\bapk\b/.test(line) && !line.trimStart().startsWith('#'))
-  assert.deepEqual(apk, ["RUN apk add --no-cache 'zlib=1.4-r0' 'musl=1.2.5-r24' 'musl-utils=1.2.5-r24' 'ca-certificates-bundle=20261020-r0'"])
+  assert.ok(runtime.startsWith(`\nFROM ${releaseBaseline.baseImage}\n`))
+  const apk = runtime.replace(/\\\n\s*/g, ' ').split('\n').filter(line => /\bapk\b/.test(line) && !line.trimStart().startsWith('#'))
+  assert.equal(apk.length, 1)
+  const [run, program, action, flag, ...packages] = apk[0].trim().split(/\s+/)
+  assert.deepEqual([run, program, action, flag], ['RUN', 'apk', 'add', '--no-cache'])
+  assert.deepEqual(packages.sort(), releaseBaseline.world.filter(item => item.includes('=')).map(item => `'${item}'`).sort())
   const code = runtime.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n')
   assert.ok(!/--allow-untrusted|\bupgrade\b|--repository|\s-X\s|--force|:latest/.test(code))
   assert.ok(runtime.includes('CMD ["/app/openreader"]'))
