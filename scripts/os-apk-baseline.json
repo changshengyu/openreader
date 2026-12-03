@@ -15,10 +15,14 @@
     "alpine-keys",
     "alpine-release",
     "apk-tools",
-    "busybox",
+    "busybox=1.37.0-r31",
+    "busybox-binsh=1.37.0-r31",
     "ca-certificates-bundle=20261020-r0",
+    "libcrypto3=3.5.10-r0",
+    "libssl3=3.5.10-r0",
     "musl=1.2.5-r24",
     "musl-utils=1.2.5-r24",
+    "ssl_client=1.37.0-r31",
     "zlib=1.4-r0"
   ],
   "command": [
@@ -54,6 +58,35 @@
       ],
       "aportsCommit": "fd05fc094264bce4fb76efc6c7f61ba4abfcb609",
       "index": "v3.23.7-2-gddd3ce4d481"
+    },
+    "busybox": {
+      "from": "1.37.0-r30",
+      "to": "1.37.0-r31",
+      "ids": [
+        "CVE-2026-140044"
+      ],
+      "aportsCommit": "8c52e01869b07e2731a88b5744d52829974d0fe9",
+      "index": "v3.23.8-120-gca300c84a59"
+    },
+    "openssl": {
+      "from": "3.5.8-r0",
+      "to": "3.5.10-r0",
+      "ids": [
+        "CVE-2026-84785",
+        "CVE-2026-84786",
+        "CVE-2026-107493",
+        "CVE-2026-107494",
+        "CVE-2026-120666",
+        "CVE-2026-121482",
+        "CVE-2026-124709",
+        "CVE-2026-88822",
+        "CVE-2026-88823",
+        "CVE-2026-95691",
+        "CVE-2026-95692",
+        "CVE-2026-107496"
+      ],
+      "aportsCommit": "ca300c84a591f8d66fcc58f99b6d72beb42b04c7",
+      "index": "v3.23.8-120-gca300c84a59"
     }
   },
   "platforms": {
@@ -86,14 +119,14 @@
           "checksum": "Q1+nqEIqu7teF5AzzuVFUSQAeBeyI="
         },
         "busybox": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q18TR4AbuWsapA0X+CI3w/T/AqRyU="
+          "checksum": "Q1UZ09L5lo54ZJwW2iR/Nk8T7dfCM="
         },
         "busybox-binsh": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q1GI0tARCvpY6KPj5f1CSy2Zbfegk="
+          "checksum": "Q1f7+EMQnHal/FvhiHsdQIso7bAd0="
         },
         "ca-certificates-bundle": {
           "version": "20261020-r0",
@@ -106,14 +139,14 @@
           "checksum": "Q1KRMobR0CZB05Iom6UlhQvmhW3xE="
         },
         "libcrypto3": {
-          "version": "3.5.8-r0",
+          "version": "3.5.10-r0",
           "origin": "openssl",
-          "checksum": "Q1xdIKUDa9EsUTBlKHkFS+ZYQpwdU="
+          "checksum": "Q1xCnvaj3A1Xf/Om0JM5nxx/MZoAE="
         },
         "libssl3": {
-          "version": "3.5.8-r0",
+          "version": "3.5.10-r0",
           "origin": "openssl",
-          "checksum": "Q1BxhIh0keD+/6VxhEGbE4dFAEe7k="
+          "checksum": "Q18xlzuGZA9d8wIILkzlLDPOwlv6A="
         },
         "musl": {
           "version": "1.2.5-r24",
@@ -131,9 +164,9 @@
           "checksum": "Q1bqNt1E759jZPDN+r4J6hXS/b4ik="
         },
         "ssl_client": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q1W27Ak5z8m+R9lnejFSxUfMGLXt0="
+          "checksum": "Q1V/bQ3m6oaRJa730VLyrU3OPln84="
         },
         "zlib": {
           "version": "1.4-r0",
@@ -171,14 +204,14 @@
           "checksum": "Q1WiNQYOdbMTbUkU6FA0UT1xWVsp4="
         },
         "busybox": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q1ikqlwHVQiBbHyd5Y5R6TMlf4pN8="
+          "checksum": "Q1PcSjkC/CXqytD4FQpMyWv1AEL6E="
         },
         "busybox-binsh": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q1/YFiyYlIXezr4VKV5b+L7sCjd1o="
+          "checksum": "Q1SWbdSOlVozOGnRmsotq6jkfy7is="
         },
         "ca-certificates-bundle": {
           "version": "20261020-r0",
@@ -191,14 +224,14 @@
           "checksum": "Q1swdmYlzMDgGdvj1w0ZwzAMX24Ro="
         },
         "libcrypto3": {
-          "version": "3.5.8-r0",
+          "version": "3.5.10-r0",
           "origin": "openssl",
-          "checksum": "Q1NqpCMuLCrNtmk8S8hQAc1KnPoOc="
+          "checksum": "Q1uXSa6sUhhyxBwd80CFVfhZhHAwE="
         },
         "libssl3": {
-          "version": "3.5.8-r0",
+          "version": "3.5.10-r0",
           "origin": "openssl",
-          "checksum": "Q1hx3hzCQRsEq2apjgQ+k/GK+X15s="
+          "checksum": "Q1QGgqxFUeDfz6Ais42rLWUAjf00U="
         },
         "musl": {
           "version": "1.2.5-r24",
@@ -216,9 +249,9 @@
           "checksum": "Q1n864lrGFcx4BDLQ3sfHVol7hNqw="
         },
         "ssl_client": {
-          "version": "1.37.0-r30",
+          "version": "1.37.0-r31",
           "origin": "busybox",
-          "checksum": "Q1gy9qWYcbvxYTV3MWRqCzY5fVHes="
+          "checksum": "Q1G2UO7/yZkvveRzpThmCA3IIgHIM="
         },
         "zlib": {
           "version": "1.4-r0",
