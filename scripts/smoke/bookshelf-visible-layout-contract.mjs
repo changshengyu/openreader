@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 
+import assert from 'node:assert/strict'
 import { openSmokeBrowser } from './playwright-runtime.mjs'
 
 const targetUrl = (process.env.TARGET_URL || 'http://127.0.0.1:4173').replace(/\/$/, '')
-
-function assert(condition, message) {
-  if (!condition) throw new Error(message)
-}
 
 function json(data, status = 200) {
   return { status, contentType: 'application/json', body: JSON.stringify(data) }
@@ -113,7 +110,22 @@ async function installApiMocks(page) {
       ]))
     }
     if (path === '/book-groups') return route.fulfill(json(bookGroups()))
-    if (path === '/sources') return route.fulfill(json([]))
+    if (path === '/sources') return route.fulfill(json([{ id: 11, name: '书架测试书源', enabled: true }]))
+    if (path === '/search' && method === 'POST') {
+      const { keyword } = request.postDataJSON()
+      const list = ['上册', '下册'].map((volume, index) => ({
+        title: `${keyword} ${volume}`,
+        author: index === 0 ? '丙作者' : '丁作者',
+        bookUrl: `https://source.example/${encodeURIComponent(keyword)}/${index}`,
+        sourceId: 11,
+      }))
+      return route.fulfill(json({ list, page: 1, hasMore: false }))
+    }
+    if (path === '/books/remote' && method === 'POST') {
+      const book = { ...request.postDataJSON(), id: books.length + 1 }
+      books.push(book)
+      return route.fulfill(json(book))
+    }
     if (path === '/cache/stats') return route.fulfill(json({ files: 0, size: 0 }))
     if (path.startsWith('/cache')) return route.fulfill(json({ total: 0, books: 0, chapters: 0 }))
 
@@ -365,6 +377,67 @@ async function assertNightSurface(page, viewport) {
   assert(colors.name === 'rgb(187, 187, 187)', `${viewport.width}: night name ${colors.name}`)
   assert(colors.sub === 'rgb(107, 107, 107)', `${viewport.width}: night sub ${colors.sub}`)
   assert(colors.input === 'rgb(68, 68, 68)', `${viewport.width}: night input ${colors.input}`)
+  await page.locator('.shelf-title').getByRole('button', { name: '取消', exact: true }).click()
+}
+
+async function openOnlineSearch(page, keyword) {
+  const menu = page.getByRole('button', { name: '打开侧边栏', exact: true })
+  if (await menu.isVisible()) await menu.click()
+  const input = page.locator('.app-shell-search input')
+  await input.fill(keyword)
+  await input.press('Enter')
+  const results = page.locator('.search-page')
+  await results.getByText('搜索 (2)', { exact: true }).waitFor()
+  assert.deepEqual(await results.locator('.remote-result-book .name').allTextContents(), [`${keyword} 上册`, `${keyword} 下册`])
+  return results
+}
+
+async function assertFilteredShelf(page, names) {
+  assert.equal(await page.getByRole('tab', { selected: true }).innerText(), '文学')
+  assert.equal(await page.locator('.shelf-title strong').innerText(), `书架 (${names.length})`)
+  assert.deepEqual(await page.locator('.book-row .name').allTextContents(), names)
+}
+
+async function assertFilteredSearchReturn(page) {
+  const shelfUrl = page.url()
+  const edit = page.locator('.shelf-title').getByRole('button', { name: '编辑', exact: true })
+  const cancel = page.locator('.shelf-title').getByRole('button', { name: '取消', exact: true })
+  const filter = page.getByPlaceholder('搜索书名或作者')
+  await page.getByRole('tab', { name: '文学', exact: true }).click()
+  await edit.click()
+  const titleFilter = '  a.b  '
+  await filter.fill(titleFilter)
+  await assertFilteredShelf(page, ['A.B 精确标题'])
+
+  const firstSearch = await openOnlineSearch(page, '春日')
+  assert.equal(page.url(), shelfUrl)
+  await firstSearch.getByRole('button', { name: '书架', exact: true }).click()
+  await cancel.waitFor()
+  assert.equal(page.url(), shelfUrl)
+  assert.equal(await filter.inputValue(), titleFilter)
+  await assertFilteredShelf(page, ['A.B 精确标题'])
+
+  await filter.fill('丙作者')
+  await cancel.click()
+  await filter.waitFor({ state: 'hidden' })
+  await assertFilteredShelf(page, [])
+  const secondSearch = await openOnlineSearch(page, '海边')
+  assert.equal(page.url(), shelfUrl)
+  const newTitle = '海边 上册'
+  await secondSearch.locator('.remote-result-book').filter({ hasText: newTitle }).getByRole('button', { name: '加入书架' }).click()
+  const groups = page.locator('.book-add-category-dialog')
+  await groups.locator('.el-select').click()
+  await page.getByRole('option', { name: '文学', exact: true }).click()
+  await groups.getByText('请选择分组：', { exact: true }).click()
+  await groups.getByRole('button', { name: '确定', exact: true }).click()
+  await page.getByText('加入书架成功', { exact: true }).waitFor()
+  await secondSearch.getByRole('button', { name: '书架', exact: true }).click()
+  await edit.waitFor()
+  assert.equal(page.url(), shelfUrl)
+  assert(await filter.isHidden())
+  await assertFilteredShelf(page, [newTitle])
+  await edit.click()
+  assert.equal(await filter.inputValue(), '丙作者')
 }
 
 async function runViewport(browser, viewport) {
@@ -398,6 +471,7 @@ async function runViewport(browser, viewport) {
   await assertFilteringAndPreference(page, state, viewport)
   if (viewport.width === 1440) await assertLoadingAndClickOwnership(page, state, viewport)
   await assertNightSurface(page, viewport)
+  await assertFilteredSearchReturn(page)
   assert(failures.length === 0, failures.join('\n'))
 
   await context.close()
@@ -416,7 +490,7 @@ async function run() {
     ]) {
       results.push(await runViewport(browser, viewport))
     }
-    console.log(`bookshelf-visible-layout: ok ${results.join(', ')} fixedGrid=true oldListMigrated=true loadingBlankNight=true`)
+    console.log(`bookshelf-visible-layout: ok ${results.join(', ')} fixedGrid=true oldListMigrated=true loadingBlankNight=true filteredSearchReturn=true`)
   } finally {
     await browser.close()
   }
