@@ -296,7 +296,7 @@ test('keeps Search and Explore result cards as root-workspace bodies rather than
   assert.match(searchView, /useIndexWorkspaceStore/)
   assert.match(searchView, /workspace\.replaceResultRows\(/)
   assert.match(searchView, /workspace\.mode\s*!==\s*'search'/)
-  assert.doesNotMatch(searchView, /defineProps\s*\(/, 'Search must not preserve an optional standalone-page prop')
+  assert.doesNotMatch(searchView, /\bembedded\b/, 'Search must not preserve an optional standalone-page prop')
   assert.doesNotMatch(searchView, /!embedded|v-else\s+class="search-head"/, 'Search must not preserve a standalone page branch')
   assert.doesNotMatch(searchView, /route\.query\.(?:mode|q|searchType|group|sourceId|concurrent)/, 'Search must initialize only from the shared workspace intent')
   assert.match(discoverView, /useIndexWorkspaceStore/)

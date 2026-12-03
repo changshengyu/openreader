@@ -120,7 +120,8 @@ export const useBookshelfStore = defineStore('bookshelf', {
     },
     async loadBooks(options = {}) {
       this.ensureShelfScope()
-      const force = options === true || Boolean(options?.force)
+      const requireNetwork = Boolean(options?.requireNetwork)
+      const force = options === true || Boolean(options?.force) || requireNetwork
       const all = Boolean(options?.all)
       const settleProgress = Boolean(options?.settleProgress)
       const params = {}
@@ -146,6 +147,7 @@ export const useBookshelfStore = defineStore('bookshelf', {
         readFallback: () => readShelfCacheEntry(cacheKey),
         isCurrent: () => booksRevision.canCommit(requestRevision, this.shelfScope),
         hasCurrent: () => this.books.length > 0,
+        requireNetwork,
       })
         .then(async (result) => {
           if (result.source === 'network') {
