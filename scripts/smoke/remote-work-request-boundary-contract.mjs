@@ -144,6 +144,12 @@ async function startSourceFixture() {
       response.end(body)
       return
     }
+    if (parts[0] === 'result' && parts.length === 4) {
+      const [, suffix, ordinal, page] = parts
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+      response.end(`<h1 class="detail-title">${suffix} 源${ordinal} 第${page}页</h1><a class="toc" href="/toc/${suffix}/success">目录</a>`)
+      return
+    }
     if (parts[0] === 'book' && parts.length === 3) {
       const [, suffix, kind] = parts
       const title = kind === 'cancel' ? `${suffix} 取消缓存书` : `${suffix} 整本缓存书`
@@ -371,6 +377,77 @@ async function submitSidebarSearch(page, viewport, keyword) {
   await input.press('Enter')
 }
 
+async function checkPendingShelfAdd(context, root, seeded, viewport, deliverPush) {
+  const page = await context.newPage()
+  const title = `${seeded.suffix} 源${deliverPush ? 0 : 1} 第1页`
+  const groupName = deliverPush ? '推送到达' : '仅有回执'
+  const { data: group } = await api(root, '/categories', { token: seeded.token, method: 'POST', body: { name: groupName } })
+  await api(root, '/books', {
+    token: seeded.token, method: 'POST',
+    body: { title: '原有书目', author: '其他作者', url: `local://pending/${group.id}`, categoryIds: [group.id] },
+  })
+  const pushed = deferred()
+  await page.routeWebSocket(url => url.pathname === '/ws/sync', client => {
+    const server = client.connectToServer()
+    server.onMessage(frame => {
+      const event = JSON.parse(frame.toString())
+      if (event.type === 'bookshelf_update' && event.payload?.title === title) {
+        pushed.resolve(event.payload)
+        if (!deliverPush) return
+      }
+      client.send(frame)
+    })
+  })
+  try {
+    await page.goto(root, { waitUntil: 'networkidle' })
+    const shelfUrl = page.url()
+    await page.getByRole('tab', { name: groupName, exact: true }).click()
+    await page.locator('.shelf-title').getByRole('button', { name: '编辑', exact: true }).click()
+    const filter = page.getByPlaceholder('搜索书名或作者')
+    await filter.fill('真实夹具')
+    await submitSidebarSearch(page, viewport, '等待加书')
+    const search = page.locator('.search-page')
+    const result = search.locator('.remote-result-book').filter({ has: page.getByText(title, { exact: true }) })
+    await result.getByRole('button', { name: '加入书架' }).click()
+    const dialog = page.locator('.book-add-category-dialog')
+    await dialog.locator('.el-select').click()
+    await page.getByRole('option', { name: groupName, exact: true }).click()
+    await dialog.getByText('请选择分组：', { exact: true }).click()
+
+    const pending = deferred()
+    await page.route('**/api/books/remote', route => pending.resolve(route), { times: 1 })
+    const requestSent = page.waitForRequest('**/api/books/remote', { timeout: 8_000 })
+    await dialog.getByRole('button', { name: '确定', exact: true }).click()
+    await requestSent
+    const route = await pending.promise
+    await search.getByRole('button', { name: '书架', exact: true }).click()
+    const heading = page.locator('.shelf-title strong')
+    await page.locator('.shelf-title').getByText('书架 (0)', { exact: true }).waitFor()
+    assert(await filter.inputValue() === '真实夹具', `${groupName}: lost shelf filter`)
+
+    const response = await route.fetch()
+    assert(response.status() === 201, `${groupName}: add returned ${response.status()}`)
+    const saved = await response.json()
+    const push = await Promise.race([pushed.promise, new Promise((_, reject) => {
+      setTimeout(() => reject(new Error(`${groupName}: missing bookshelf_update for ${title}`)), 8_000).unref()
+    })])
+    assert(push.id === saved.id && push.categoryIds.includes(group.id), `${groupName}: push did not match saved book/group`)
+    const durable = (await api(root, `/books?categoryId=${group.id}`, { token: seeded.token })).data
+    const matches = durable.filter(book => book.author === '真实夹具')
+    assert(matches.length === 1 && matches[0].id === saved.id, `${groupName}: durable group differs from created book`)
+    const row = page.locator('.shelf-page .book-row').getByText(title, { exact: true })
+    if (deliverPush) await row.waitFor({ timeout: 8_000 })
+    else assert(await heading.innerText() === '书架 (0)', `${groupName}: book appeared before acknowledgment`)
+    await route.fulfill({ response })
+    await row.waitFor({ timeout: 8_000 })
+    assert(await heading.innerText() === '书架 (1)' && await page.locator('.shelf-page .book-row').count() === 1, `${groupName}: expected one filtered book`)
+    assert(page.url() === shelfUrl && await page.getByRole('tab', { selected: true }).innerText() === groupName, `${groupName}: shelf location changed`)
+    console.log(`${viewport.width}x${viewport.height}: pending add returned to ${groupName}, durable and visible counts 0 -> 1`)
+  } finally {
+    await page.close()
+  }
+}
+
 async function checkSlowSearch(page, root, fixture, seeded, viewport) {
   await page.goto(root, { waitUntil: 'domcontentloaded' })
   await submitSidebarSearch(page, viewport, slowSearchKeyword)
@@ -433,6 +510,8 @@ async function runViewport(browser, root, fixture, viewport) {
 
   try {
     const ids = seeded.sources.map(source => source.id)
+    await checkPendingShelfAdd(context, root, seeded, viewport, true)
+    await checkPendingShelfAdd(context, root, seeded, viewport, false)
     await checkSlowSearch(page, root, fixture, seeded, viewport)
     searchBodies.length = 0
     const beforeMultiFixture = fixture.requests.length
