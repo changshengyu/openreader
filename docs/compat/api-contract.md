@@ -1369,6 +1369,25 @@ semantics. Their implemented second-audit wire/work contract is
   `sourceIds` at most 5,000. Non-positive concurrency remains 24; positive concurrency is capped at 60. A
   multi-source request examines at most eight concurrency windows while preserving the stable original ordinal,
   `lastIndex`, suppression behavior and `hasMore`.
+
+  **Index search timeouts (issue #12).** At `reader-dev@fa22f271`, `web/src/views/Index.vue` lines 1318–1346
+  select SSE when available for multi-source search. The POST fallback allows 30 seconds for single-source
+  search and 180 seconds for multi-source search. OpenReader uses one authenticated POST per results page.
+  A page for one selected source gets the 30-second budget. A cursor request across sources gets 180 seconds,
+  including “加载更多”. The Go handler allows 30 seconds for a single page and up to eight successive
+  15-second windows for a multi-source page. Other API requests keep their existing budgets.
+
+  At `485eeadf` the search view inherits Axios’s 12-second default. A slow source can therefore cause the
+  browser to discard a page containing matches from a fast source. Exercise the sidebar with two imported
+  sources, one fast match and one empty response delayed past 12 seconds. Expect the fast match and the
+  correct result count. Starting another search or leaving the results should cancel the superseded POST,
+  as reader-dev closes its old search stream, so the server can release outstanding source requests.
+
+  The real Go/Chrome regression imports 70 sources with one fast match and a 13-second empty response.
+  On `485eeadf` the desktop sidebar reported `timeout of 12000ms exceeded`. With search-specific timeouts,
+  1440×900, 390×844 and 360×800 show one result. The fixture observes the old connection closing on both
+  keyword replacement and return to the shelf. See `scripts/smoke/remote-work-request-boundary-contract.mjs`.
+
 - `POST /api/sources/:id/test*`, `/sources/batch-test`, `/books/:id/cache` and `/cache/stream` accept one UTF-8
   object up to 16 KiB. Probe keywords are at most 1024 bytes and probe URLs 8192 bytes. Batch health handles at most
   300 sources through at most 15 workers; it does not create one waiting goroutine per source.

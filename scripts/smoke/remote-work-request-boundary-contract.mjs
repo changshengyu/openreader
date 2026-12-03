@@ -15,6 +15,7 @@ const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const backendDir = join(rootDir, 'backend')
 const publicDir = join(rootDir, 'frontend', 'dist')
 const browserSourceCount = 70
+const slowSearchKeyword = '从升级建筑开始'
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -124,7 +125,18 @@ async function startSourceFixture() {
       const [, suffix, ordinal] = parts
       const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
       const keyword = url.searchParams.get('q') || ''
-      const hasResult = keyword !== '多源边界' || ordinal === '0'
+      if (keyword === slowSearchKeyword && ordinal === '1') {
+        const timer = setTimeout(() => response.end('<html></html>'), 13_000)
+        response.once('close', () => clearTimeout(timer))
+        return
+      }
+      if (keyword === '取消慢搜索' && ordinal === '0') {
+        const signals = slowSignals.get(`${suffix}-search`)
+        signals.started.resolve()
+        response.once('close', () => signals.aborted.resolve())
+        return
+      }
+      const hasResult = ordinal === '0' || (keyword !== '多源边界' && keyword !== slowSearchKeyword)
       const body = hasResult && page <= 2
         ? `<article class="book"><span class="name">${suffix} 源${ordinal} 第${page}页</span><span class="author">真实夹具</span><a href="/result/${suffix}/${ordinal}/${page}">详情</a></article>`
         : '<html></html>'
@@ -228,7 +240,7 @@ async function rawRequest(root, path, token, body) {
 function sourcePayload(fixtureRoot, suffix, ordinal) {
   return {
     name: `${suffix} 边界书源 ${ordinal}`,
-    baseUrl: fixtureRoot,
+    baseUrl: `${fixtureRoot}/source/${suffix}/${ordinal}`,
     charset: 'utf-8',
     enabled: true,
     enabledExplore: true,
@@ -255,14 +267,14 @@ async function seedWorkspace(root, fixture, viewport) {
     method: 'POST',
     body: { username: suffix, password: 'remote-work-contract' },
   })).data
-  const sources = []
-  for (let ordinal = 0; ordinal < browserSourceCount; ordinal++) {
-    sources.push((await api(root, '/sources', {
-      token: auth.token,
-      method: 'POST',
-      body: sourcePayload(fixture.root, suffix, ordinal),
-    })).data)
-  }
+  const definitions = Array.from({ length: browserSourceCount }, (_, i) => sourcePayload(fixture.root, suffix, i))
+  const form = new FormData()
+  form.append('file', new Blob([JSON.stringify(definitions)], { type: 'application/json' }), 'bookSources.json')
+  const imported = await fetch(`${root}/api/sources/import`, {
+    method: 'POST', headers: { Authorization: `Bearer ${auth.token}` }, body: form,
+  })
+  assert(imported.ok && (await imported.json()).imported === definitions.length, `${suffix}: source import failed`)
+  const sources = (await api(root, '/sources', { token: auth.token })).data
   const successBook = (await api(root, '/books/remote', {
     token: auth.token,
     method: 'POST',
@@ -331,9 +343,14 @@ async function assertWireBoundaries(root, fixture, seeded) {
 
 async function openMobileNavigation(page, viewport) {
   if (viewport.width > 750) return
-  const alreadyOpen = await page.locator('.app-sidebar').evaluate(sidebar => Math.abs(Number.parseFloat(getComputedStyle(sidebar).marginLeft)) < 0.5)
-  if (alreadyOpen) return
-  await page.locator('.mobile-menu-trigger').click()
+  const shell = page.locator('.app-shell')
+  if (!await shell.evaluate(node => node.classList.contains('mobile-nav-open'))) {
+    // The search results expose the sidebar through the same swipe as the shelf.
+    await shell.dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 30, clientY: 180 }] })
+    const end = { identifier: 1, clientX: 250, clientY: 182 }
+    await shell.dispatchEvent('touchmove', { touches: [end] })
+    await shell.dispatchEvent('touchend', { touches: [], changedTouches: [end] })
+  }
   await page.waitForFunction(() => {
     const sidebar = document.querySelector('.app-sidebar')
     return sidebar && Math.abs(Number.parseFloat(getComputedStyle(sidebar).marginLeft)) < 0.5
@@ -345,6 +362,40 @@ async function chooseServerCache(page, row, buttonName) {
   const item = page.locator('.el-dropdown-menu:visible').getByRole('menuitem', { name: '缓存到服务器', exact: true })
   await item.waitFor({ state: 'visible' })
   await item.click({ force: true })
+}
+
+async function submitSidebarSearch(page, viewport, keyword) {
+  await openMobileNavigation(page, viewport)
+  const input = page.locator('.app-shell-search input')
+  await input.fill(keyword)
+  await input.press('Enter')
+}
+
+async function checkSlowSearch(page, root, fixture, seeded, viewport) {
+  await page.goto(root, { waitUntil: 'domcontentloaded' })
+  await submitSidebarSearch(page, viewport, slowSearchKeyword)
+  const outcome = await page.waitForFunction(() => {
+    const error = document.querySelector('.el-message--error')?.textContent
+    const result = document.querySelector('.result-shelf-page .remote-result-book')?.textContent
+    return error || result
+  }, undefined, { timeout: 30_000 })
+  const text = await outcome.jsonValue()
+  assert(text.includes(`${seeded.suffix} 源0 第1页`), `${viewport.width}: slow imported search returned ${text}`)
+  await page.getByText('搜索 (1)', { exact: true }).waitFor({ state: 'visible' })
+
+  for (const action of ['replace', 'leave']) {
+    const signals = fixture.slowFor(`${seeded.suffix}-search`)
+    await submitSidebarSearch(page, viewport, '取消慢搜索')
+    await Promise.race([signals.started.promise, new Promise((_, reject) => setTimeout(() => reject(new Error('slow search did not start')), 5_000))])
+    if (action === 'replace') {
+      await submitSidebarSearch(page, viewport, '新关键词')
+      await page.locator('.result-shelf-page .remote-result-book').first().waitFor({ state: 'visible' })
+    } else {
+      await page.locator('.result-shelf-page').getByRole('button', { name: '书架', exact: true }).click()
+    }
+    await Promise.race([signals.aborted.promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`${action}: abandoned source still running`)), 5_000))])
+  }
+  console.log(`${viewport.width}x${viewport.height}: imported sidebar search returned the fast match after a 13s source, cancelled on replacement and exit`)
 }
 
 async function runViewport(browser, root, fixture, viewport) {
@@ -382,6 +433,8 @@ async function runViewport(browser, root, fixture, viewport) {
 
   try {
     const ids = seeded.sources.map(source => source.id)
+    await checkSlowSearch(page, root, fixture, seeded, viewport)
+    searchBodies.length = 0
     const beforeMultiFixture = fixture.requests.length
     await page.goto(`${root}/?workspace=search&q=${encodeURIComponent('多源边界')}&searchType=all&concurrent=8`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelectorAll('.result-shelf-page .remote-result-book').length === 1, undefined, { timeout: 60_000 })
