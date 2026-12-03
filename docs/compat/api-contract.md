@@ -1382,6 +1382,12 @@ semantics. Their implemented second-audit wire/work contract is
   sources, one fast match and one empty response delayed past 12 seconds. Expect the fast match and the
   correct result count. Starting another search or leaving the results should cancel the superseded POST,
   as reader-dev closes its old search stream, so the server can release outstanding source requests.
+
+  The real Go/Chrome regression imports 70 sources with one fast match and a 13-second empty response.
+  On `485eeadf` the desktop sidebar reported `timeout of 12000ms exceeded`. With search-specific timeouts,
+  1440×900, 390×844 and 360×800 show one result. The fixture observes the old connection closing on both
+  keyword replacement and return to the shelf. See `scripts/smoke/remote-work-request-boundary-contract.mjs`.
+
 - `POST /api/sources/:id/test*`, `/sources/batch-test`, `/books/:id/cache` and `/cache/stream` accept one UTF-8
   object up to 16 KiB. Probe keywords are at most 1024 bytes and probe URLs 8192 bytes. Batch health handles at most
   300 sources through at most 15 workers; it does not create one waiting goroutine per source.

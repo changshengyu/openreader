@@ -343,9 +343,14 @@ async function assertWireBoundaries(root, fixture, seeded) {
 
 async function openMobileNavigation(page, viewport) {
   if (viewport.width > 750) return
-  const alreadyOpen = await page.locator('.app-sidebar').evaluate(sidebar => Math.abs(Number.parseFloat(getComputedStyle(sidebar).marginLeft)) < 0.5)
-  if (alreadyOpen) return
-  await page.locator('.mobile-menu-trigger').click()
+  const shell = page.locator('.app-shell')
+  if (!await shell.evaluate(node => node.classList.contains('mobile-nav-open'))) {
+    // The search results expose the sidebar through the same swipe as the shelf.
+    await shell.dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 30, clientY: 180 }] })
+    const end = { identifier: 1, clientX: 250, clientY: 182 }
+    await shell.dispatchEvent('touchmove', { touches: [end] })
+    await shell.dispatchEvent('touchend', { touches: [], changedTouches: [end] })
+  }
   await page.waitForFunction(() => {
     const sidebar = document.querySelector('.app-sidebar')
     return sidebar && Math.abs(Number.parseFloat(getComputedStyle(sidebar).marginLeft)) < 0.5

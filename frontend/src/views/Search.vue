@@ -78,7 +78,8 @@ import { Document } from '@element-plus/icons-vue'
 import { createRemoteReaderSession } from '../api/remoteReader'
 import { createRemoteBook } from '../api/books'
 import { importFromLocalStore, listLocalStore } from '../api/localStore'
-import api from '../api/client'
+import { searchBooks } from '../api/search'
+import { listSources } from '../api/sources'
 import RemoteBookResultList from '../components/RemoteBookResultList.vue'
 import RemoteBookJsonEditorDialog from '../components/RemoteBookJsonEditorDialog.vue'
 import { useRemoteBookAddToShelf } from '../composables/useRemoteBookAddToShelf'
@@ -106,7 +107,6 @@ import {
 } from '../utils/remoteBookResult'
 import {
   captureWorkspaceRequest,
-  createAsyncRequestGate,
   isWorkspaceRequestCurrent,
   mergeRemoteSearchResults,
 } from '../utils/workspaceContinuation.js'
@@ -143,7 +143,7 @@ const activeConcurrentCount = ref(1)
 const activeSearchIsSingleSource = ref(false)
 const resultArea = ref(null)
 const resultWindowWidth = ref(currentViewportWidth())
-const remoteRequestGate = createAsyncRequestGate()
+let remoteController = null
 const searchSessionOperations = createAuthenticatedOperationGuard()
 const resultAddToShelf = useRemoteBookAddToShelf({
   operationGuard: searchSessionOperations,
@@ -232,7 +232,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateResultViewport)
   window.removeEventListener('orientationchange', updateResultViewport)
-  remoteRequestGate.invalidate()
+  remoteController?.abort()
   resultEditor.reset()
   searchSessionOperations.reset()
 })
@@ -265,7 +265,10 @@ watch([selectedGroup, singleSourceId, concurrentCount], saveSearchPreference)
 watch(
   () => [workspace.mode, workspace.searchRevision],
   () => {
+    remoteController?.abort()
     if (workspace.mode !== 'search') return
+    searching.value = false
+    loadingMore.value = false
     applyWorkspaceSearchIntent()
     if (!workspaceSearchReady.value) return
     if (keyword.value || searchMode.value === 'local') doSearch()
@@ -275,7 +278,7 @@ watch(
 async function loadSources() {
   const operation = searchSessionOperations.begin('sources')
   try {
-    const { data } = await api.get('/sources')
+    const { data } = await listSources()
     if (!searchSessionOperations.canCommit(operation)) return false
     sources.value = data
     if (!singleSourceId.value && enabledSources.value.length) singleSourceId.value = enabledSources.value[0].id
@@ -310,7 +313,6 @@ function saveSearchPreference() {
 
 async function doSearch() {
   if (searchMode.value === 'local') {
-    remoteRequestGate.invalidate()
     await searchLocalBooks()
     return
   }
@@ -333,7 +335,7 @@ async function doSearch() {
   searched.value = false
   results.value = []
   resetRemotePagination()
-  const requestToken = remoteRequestGate.begin()
+  const signal = beginRemoteRequest()
   const workspaceStamp = captureWorkspaceRequest(workspace, 'search')
   activeSearchKeyword.value = value
   activeSourceIds.value = [...selectedIds.value]
@@ -344,18 +346,19 @@ async function doSearch() {
       append: false,
       page: 1,
       lastIndex: -1,
-      requestToken,
+      signal,
       workspaceStamp,
     })
     if (!current) return
     searched.value = true
     ElMessage.success(added ? `找到 ${added} 条结果` : '没有找到相关书籍')
   } catch (err) {
-    if (isActiveRemoteRequest(requestToken, workspaceStamp)) {
+    if (isActiveRemoteRequest(signal, workspaceStamp)) {
       ElMessage.error(readError(err, '搜索失败'))
     }
   } finally {
-    if (isActiveRemoteRequest(requestToken, workspaceStamp)) {
+    if (isActiveRemoteRequest(signal, workspaceStamp)) {
+      remoteController = null
       searching.value = false
       workspace.setResultLoading(false)
     }
@@ -368,7 +371,7 @@ async function loadMoreRemote() {
     ElMessage.info('没有更多了')
     return
   }
-  const requestToken = remoteRequestGate.begin()
+  const signal = beginRemoteRequest()
   const workspaceStamp = captureWorkspaceRequest(workspace, 'search')
   const nextPage = searchPage.value + 1
   const nextLastIndex = activeSearchIsSingleSource.value ? -1 : searchLastIndex.value
@@ -380,7 +383,7 @@ async function loadMoreRemote() {
       append: true,
       page: nextPage,
       lastIndex: nextLastIndex,
-      requestToken,
+      signal,
       workspaceStamp,
     })
     if (!current) return
@@ -388,20 +391,26 @@ async function loadMoreRemote() {
       ElMessage.info(remoteHasMore.value ? '本批没有新增结果，仍可继续加载' : '没有更多了')
     }
   } catch (err) {
-    if (isActiveRemoteRequest(requestToken, workspaceStamp)) {
+    if (isActiveRemoteRequest(signal, workspaceStamp)) {
       ElMessage.error(readError(err, '加载更多失败'))
     }
   } finally {
-    if (isActiveRemoteRequest(requestToken, workspaceStamp)) {
+    if (isActiveRemoteRequest(signal, workspaceStamp)) {
+      remoteController = null
       loadingMore.value = false
       workspace.setResultLoading(false)
     }
   }
 }
 
-function isActiveRemoteRequest(requestToken, workspaceStamp) {
-  return remoteRequestGate.isCurrent(requestToken)
-    && isWorkspaceRequestCurrent(workspace, workspaceStamp)
+function beginRemoteRequest() {
+  remoteController?.abort()
+  remoteController = new AbortController()
+  return remoteController.signal
+}
+
+function isActiveRemoteRequest(signal, workspaceStamp) {
+  return !signal.aborted && isWorkspaceRequestCurrent(workspace, workspaceStamp)
 }
 
 function remoteSearchPayload(page, lastIndex) {
@@ -419,9 +428,9 @@ function remoteSearchPayload(page, lastIndex) {
   return payload
 }
 
-async function requestRemoteSearch({ append, page, lastIndex, requestToken, workspaceStamp }) {
-  const { data } = await api.post('/search', remoteSearchPayload(page, lastIndex))
-  if (!isActiveRemoteRequest(requestToken, workspaceStamp)) {
+async function requestRemoteSearch({ append, page, lastIndex, signal, workspaceStamp }) {
+  const { data } = await searchBooks(remoteSearchPayload(page, lastIndex), { signal })
+  if (!isActiveRemoteRequest(signal, workspaceStamp)) {
     return { added: 0, current: false }
   }
   const incoming = Array.isArray(data) ? data : (data?.list || [])
@@ -525,7 +534,7 @@ function applyWorkspaceSearchIntent() {
 }
 
 function backToShelf() {
-  remoteRequestGate.invalidate()
+  remoteController?.abort()
   searchSessionOperations.invalidate('local-search')
   workspace.backToShelf()
   emit('back-to-shelf')
