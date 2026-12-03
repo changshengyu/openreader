@@ -1,5 +1,5 @@
 <template>
-  <SearchWorkspace v-if="workspace.isSearchResult" @back-to-shelf="backToShelf" />
+  <SearchWorkspace v-if="workspace.isSearchResult" :shelf-add-operations="shelfAddOperations" @back-to-shelf="backToShelf" />
   <DiscoverWorkspace v-else-if="workspace.isExploreResult" @back-to-shelf="backToShelf" />
   <section v-else class="app-page shelf-page" :class="{ 'mobile-shelf': isMobileShelf }">
     <div class="shelf-title">
@@ -111,6 +111,7 @@ import { useIndexWorkspaceStore } from '../stores/indexWorkspace'
 import SearchWorkspace from './Search.vue'
 import DiscoverWorkspace from './Discover.vue'
 import BookCover from '../components/BookCover.vue'
+import { useAuthenticatedOperationGuard } from '../composables/useAuthenticatedOperationGuard'
 import { createBookCategoryNameResolver } from '../utils/bookCategory'
 import { filterBooksByBookGroup, resolveBookGroupSelection, visibleBookGroups } from '../utils/bookGroups'
 import { newestBookProgress, sortByShelfOrder } from '../utils/bookOrder'
@@ -125,6 +126,8 @@ const overlay = useOverlayStore()
 const reader = useReaderStore()
 const preferences = usePreferencesStore()
 const workspace = useIndexWorkspaceStore()
+// A confirmed add belongs to this workspace while it switches between results and the shelf.
+const shelfAddOperations = useAuthenticatedOperationGuard()
 const categoryName = createBookCategoryNameResolver(() => bookshelf.categories)
 
 const selectedGroup = computed({

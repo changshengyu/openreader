@@ -3,6 +3,7 @@ export async function resolveShelfNetworkFirst({
   readFallback,
   isCurrent = () => true,
   hasCurrent = () => false,
+  requireNetwork = false,
 }) {
   let networkError
   try {
@@ -14,6 +15,7 @@ export async function resolveShelfNetworkFirst({
   }
 
   if (!isCurrent()) return { source: 'discarded' }
+  if (requireNetwork) throw networkError
   if (hasCurrent()) return { source: 'current' }
 
   const value = await readFallback()

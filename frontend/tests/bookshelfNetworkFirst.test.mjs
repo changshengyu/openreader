@@ -88,3 +88,12 @@ test('rethrows the network error when no usable persistent fallback exists', asy
     /offline/,
   )
 })
+
+test('a required network read reports an offline error even when a previous shelf is available', async () => {
+  await assert.rejects(resolveShelfNetworkFirst({
+    request: async () => { throw new Error('offline') },
+    hasCurrent: () => true,
+    readFallback: () => assert.fail('expected the write caller to handle its own fallback'),
+    requireNetwork: true,
+  }), /offline/)
+})

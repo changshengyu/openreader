@@ -112,6 +112,7 @@ import {
 } from '../utils/workspaceContinuation.js'
 import { currentViewportWidth, shouldUseMiniInterface } from '../utils/responsive.js'
 
+const props = defineProps({ shelfAddOperations: { type: Object, required: true } })
 const router = useRouter()
 const emit = defineEmits(['back-to-shelf'])
 const bookshelf = useBookshelfStore()
@@ -147,10 +148,11 @@ let remoteController = null
 const searchSessionOperations = createAuthenticatedOperationGuard()
 const resultAddToShelf = useRemoteBookAddToShelf({
   operationGuard: searchSessionOperations,
+  saveOperationGuard: props.shelfAddOperations,
   selectCategories: initialCategoryIds => overlay.selectBookAddCategories(initialCategoryIds),
   buildPayload: (book, categoryIds, context) => remoteBookCreatePayload(book, categoryIds, context),
   createRemoteBook,
-  upsertBook: book => bookshelf.upsertBook(book),
+  shelfToRefresh: bookshelf,
   onSuccess: message => ElMessage.success(message),
   onError: (error, fallback) => ElMessage.error(readError(error, fallback)),
 })

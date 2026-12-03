@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { useRemoteBookAddToShelf } from '../src/composables/useRemoteBookAddToShelf.js'
+import { createAuthenticatedOperationGuard } from '../src/utils/authenticatedOperation.js'
 
 function deferred() {
   let resolve
@@ -175,6 +176,115 @@ test('an older same-book response cannot clear the newer add loading state', asy
   secondResponse.resolve({ data: { id: 61, title: '新响应' } })
   assert.equal((await second)?.title, '新响应')
   assert.equal(fixture.controller.addingBookKey.value, '')
+})
+
+test('leaving search before confirming categories never starts a workspace save', async () => {
+  const choice = deferred()
+  const search = createAuthenticatedOperationGuard()
+  const fixture = createController({
+    operationGuard: search,
+    saveOperationGuard: createAuthenticatedOperationGuard(),
+    selectCategories: () => choice.promise,
+  })
+  const pending = fixture.controller.addRemoteBookWithCategories({ title: '未确认' })
+  search.reset()
+  choice.resolve([3])
+  assert.equal(await pending, null)
+  assert.deepEqual(fixture.calls, [])
+})
+
+test('leaving search after confirmation still refreshes the current workspace shelf', async () => {
+  const started = deferred()
+  const saved = deferred()
+  const search = createAuthenticatedOperationGuard()
+  const fixture = createController({
+    operationGuard: search,
+    saveOperationGuard: createAuthenticatedOperationGuard(),
+    createRemoteBook: payload => {
+      started.resolve(payload)
+      return saved.promise
+    },
+    shelfToRefresh: { books: [], loadBooks: options => fixture.calls.push(['refresh', options]) },
+  })
+  const pending = fixture.controller.addRemoteBookWithCategories({ title: '已确认' })
+  assert.deepEqual((await started.promise).categoryIds, [3, 2])
+  search.reset()
+  saved.resolve({ data: { id: 61 } })
+  assert.deepEqual(await pending, { id: 61 })
+  assert.deepEqual(fixture.calls, [['select-categories', []], ['refresh', { all: true, requireNetwork: true }], ['success', '加入书架成功']])
+})
+
+test('a pending confirmation receipt cannot refresh a different account or a disposed workspace', async () => {
+  for (const change of ['account', 'workspace']) {
+    let identity = { scope: 'account-a', token: 'session-a' }
+    const workspace = createAuthenticatedOperationGuard({ getIdentity: () => identity })
+    const saved = deferred()
+    const fixture = createController({
+      saveOperationGuard: workspace,
+      createRemoteBook: () => saved.promise,
+      shelfToRefresh: { books: [], loadBooks: () => fixture.calls.push(['refresh']) },
+    })
+    const pending = fixture.controller.addRemoteBook({ title: '账号 A' })
+    if (change === 'account') identity = { scope: 'account-b', token: 'session-b' }
+    else workspace.reset()
+    saved.resolve({ data: { id: 61 } })
+    assert.equal(await pending, null, change)
+    assert.deepEqual(fixture.calls, [], change)
+  }
+})
+
+test('session invalidation during a refresh suppresses both success and failure notifications', async () => {
+  for (const outcome of ['resolve', 'reject']) {
+    const workspace = createAuthenticatedOperationGuard()
+    const started = deferred()
+    const refreshed = deferred()
+    const fixture = createController({
+      saveOperationGuard: workspace,
+      shelfToRefresh: {
+        books: [],
+        loadBooks() {
+          started.resolve()
+          return refreshed.promise
+        },
+        upsertBook: () => fixture.calls.push(['upsert']),
+      },
+    })
+    const pending = fixture.controller.addRemoteBook({ title: '刷新中' })
+    await started.promise
+    workspace.reset()
+    refreshed[outcome](new Error('offline'))
+    assert.equal(await pending, null)
+    assert.deepEqual(fixture.calls.map(([kind]) => kind), ['create-remote'])
+  }
+})
+
+test('a failed refresh only applies a confirmed receipt to the still-current original shelf', async () => {
+  const book = { id: 61, title: '确认入架' }
+  for (const change of ['none', 'updated', 'unauthorized', 'forbidden']) {
+    const response = deferred()
+    const shelf = {
+      books: [],
+      loadBooks: async () => {
+        const error = new Error('shelf unavailable')
+        if (change === 'unauthorized') error.response = { status: 401 }
+        if (change === 'forbidden') error.response = { status: 403 }
+        throw error
+      },
+      upsertBook: value => fixture.calls.push(['upsert', value]),
+    }
+    const fixture = createController({ shelfToRefresh: shelf, createRemoteBook: () => response.promise })
+    const pending = fixture.controller.addRemoteBook(book)
+    if (change === 'updated') shelf.books = [{ ...book, categoryIds: [7] }]
+    response.resolve({ data: book })
+    const result = await pending
+    if (change === 'none') {
+      assert.deepEqual(result, book)
+      assert.deepEqual(fixture.calls, [['upsert', book], ['success', '加入书架成功']])
+    } else {
+      assert.equal(result, null, change)
+      assert.deepEqual(fixture.calls, [['error', undefined, '加入书架成功，刷新书架失败']], change)
+    }
+  }
 })
 
 test('Overlay owns one cancellable result-card category-selection transaction', async () => {

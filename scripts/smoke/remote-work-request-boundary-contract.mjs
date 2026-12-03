@@ -377,10 +377,11 @@ async function submitSidebarSearch(page, viewport, keyword) {
   await input.press('Enter')
 }
 
-async function checkPendingShelfAdd(context, root, seeded, viewport, deliverPush) {
+async function checkPendingShelfAdd(browser, root, seeded, viewport, { sourceIndex, groupName, deliverPush, moveBeforeReceipt = false, failRefresh = false }) {
+  const context = await browser.newContext({ viewport, isMobile: viewport.width <= 750, hasTouch: viewport.width <= 750 })
+  await context.addInitScript(token => localStorage.setItem('openreader_token', token), seeded.token)
   const page = await context.newPage()
-  const title = `${seeded.suffix} 源${deliverPush ? 0 : 1} 第1页`
-  const groupName = deliverPush ? '推送到达' : '仅有回执'
+  const title = `${seeded.suffix} 源${sourceIndex} 第1页`
   const { data: group } = await api(root, '/categories', { token: seeded.token, method: 'POST', body: { name: groupName } })
   await api(root, '/books', {
     token: seeded.token, method: 'POST',
@@ -438,13 +439,29 @@ async function checkPendingShelfAdd(context, root, seeded, viewport, deliverPush
     const row = page.locator('.shelf-page .book-row').getByText(title, { exact: true })
     if (deliverPush) await row.waitFor({ timeout: 8_000 })
     else assert(await heading.innerText() === '书架 (0)', `${groupName}: book appeared before acknowledgment`)
+    if (moveBeforeReceipt) {
+      await api(root, `/books/${saved.id}/category`, { token: seeded.token, method: 'PUT', body: { categoryIds: [] } })
+      const currentGroup = (await api(root, `/books?categoryId=${group.id}`, { token: seeded.token })).data
+      assert(!currentGroup.some(book => book.id === saved.id), `${groupName}: second client did not move the book`)
+    }
+    let refreshDisconnected = false
+    if (failRefresh) {
+      await page.route('**/api/books', route => {
+        refreshDisconnected = true
+        return route.abort('internetdisconnected')
+      }, { times: 1 })
+    }
     await route.fulfill({ response })
-    await row.waitFor({ timeout: 8_000 })
-    assert(await heading.innerText() === '书架 (1)' && await page.locator('.shelf-page .book-row').count() === 1, `${groupName}: expected one filtered book`)
+    await page.getByText('加入书架成功', { exact: true }).waitFor({ timeout: 8_000 })
+    if (failRefresh) assert(refreshDisconnected, `${groupName}: expected to interrupt the post-save shelf request`)
+    const expectedCount = moveBeforeReceipt ? 0 : 1
+    await row.waitFor({ state: expectedCount ? 'visible' : 'hidden', timeout: 8_000 })
+    assert(await heading.innerText() === `书架 (${expectedCount})` && await page.locator('.shelf-page .book-row').count() === expectedCount, `${groupName}: wrong filtered count`)
+    assert(await filter.inputValue() === '真实夹具', `${groupName}: acknowledgment changed shelf filter`)
     assert(page.url() === shelfUrl && await page.getByRole('tab', { selected: true }).innerText() === groupName, `${groupName}: shelf location changed`)
-    console.log(`${viewport.width}x${viewport.height}: pending add returned to ${groupName}, durable and visible counts 0 -> 1`)
+    console.log(`${viewport.width}x${viewport.height}: pending add returned to ${groupName}, durable and visible filtered count ${expectedCount}`)
   } finally {
-    await page.close()
+    await context.close()
   }
 }
 
@@ -510,8 +527,6 @@ async function runViewport(browser, root, fixture, viewport) {
 
   try {
     const ids = seeded.sources.map(source => source.id)
-    await checkPendingShelfAdd(context, root, seeded, viewport, true)
-    await checkPendingShelfAdd(context, root, seeded, viewport, false)
     await checkSlowSearch(page, root, fixture, seeded, viewport)
     searchBodies.length = 0
     const beforeMultiFixture = fixture.requests.length
@@ -587,6 +602,14 @@ async function runViewport(browser, root, fixture, viewport) {
     const geometry = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }))
     assert(geometry.scrollWidth <= geometry.innerWidth + 1, `${viewport.width}: horizontal overflow ${JSON.stringify(geometry)}`)
     assert(failures.length === 0, `${viewport.width}: ${failures.join('\n')}`)
+    for (const scenario of [
+      { sourceIndex: 0, groupName: '推送到达', deliverPush: true },
+      { sourceIndex: 1, groupName: '仅有回执', deliverPush: false },
+      { sourceIndex: 2, groupName: '其他客户端已移出', deliverPush: false, moveBeforeReceipt: true },
+      { sourceIndex: 3, groupName: '回执后断网', deliverPush: false, failRefresh: true },
+    ]) {
+      await checkPendingShelfAdd(browser, root, seeded, viewport, scenario)
+    }
     return `${viewport.width}x${viewport.height}`
   } finally {
     await context.close()
