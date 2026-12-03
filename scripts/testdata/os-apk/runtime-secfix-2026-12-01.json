@@ -578,5 +578,14 @@
     "3.5.8-r0|3.5.7-r0": ">",
     "3.5.8-r0|3.5.8-r0": "=",
     "3.5.8-r0|3.5.9-r1": "<"
+  },
+  "klogdAccountFiles": {
+    "baseShadow": "Q1/czoE9mjqif//PBxJtLeq/F8sFc=",
+    "normalized": {
+      "etc/group": "Q1E8gqOry1jpitoK2AxbayLHrB9VI=",
+      "etc/passwd": "Q1d0vuVyDnk0hikFxh9ya3DKV2epw=",
+      "etc/shadow": "Q15ZrsOjrFmbN8/CsSfvG3nVNIGlc="
+    },
+    "december3Shadow": "Q1Hbn9rvhpvlaAFSMtw661TzM30wo="
   }
 }

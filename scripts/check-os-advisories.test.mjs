@@ -63,7 +63,7 @@ function filesFor(database, world) {
     else if (line.startsWith('R:')) path = `${folder}/${line.slice(2)}`
     else if (line.startsWith('Z:')) files.set(path, {type:'file', checksum:line.slice(2)})
   }
-  files.set('etc/shadow', {type:'file', checksum:baseline.modifiedFiles['etc/shadow'].checksum})
+  files.set('etc/shadow', {type:'file', checksum:december.klogdAccountFiles.baseShadow})
   const texts = {'lib/apk/db/installed':database, 'usr/lib/os-release':osRelease,
     'etc/apk/world':`${world.join('\n')}\n`, 'etc/apk/repositories':`${baseline.repositories.join('\n')}\n`}
   for (const [name, text] of Object.entries(texts)) files.set(name, {type:'file', checksum:apkSum(text), content:Buffer.from(text)})
@@ -108,6 +108,8 @@ const publishedPolicy = (names, from = baseline) => {
 // Historical cases below use the package identities installed before the December updates.
 const runtimeUpdates = ['busybox', 'busybox-binsh', 'ssl_client', 'libcrypto3', 'libssl3']
 const baseline = publishedPolicy(runtimeUpdates, releaseBaseline)
+baseline.modifiedFiles = {'etc/shadow':{...releaseBaseline.modifiedFiles['etc/shadow'], checksum:december.klogdAccountFiles.baseShadow,
+  reason:'the official 3.23.6 base shadow before the BusyBox upgrade'}}
 
 function decemberInventory(database, policy) {
   const value = inputs(() => {}, {database, policy, world:policy.world})
@@ -131,7 +133,7 @@ test('December secdb rejects all five affected subpackages in the previous relea
   })
 })
 
-test('signed December package identities and files on both platforms pass the current release policy', () => {
+function upgradedDecemberInventory() {
   const database = arch => {
     const blocks = candidateDatabase(arch).trim().split('\n\n').map(block => {
       const name = /^P:(.+)$/m.exec(block)[1]
@@ -139,14 +141,36 @@ test('signed December package identities and files on both platforms pass the cu
     })
     return `${blocks.join('\n\n')}\n\n`
   }
+  const value = decemberInventory(database, releaseBaseline)
+  // Whole-file sums derived from the pinned base bytes plus the post-upgrade account on both architectures.
+  for (const image of value.images) for (const [path, checksum] of Object.entries(december.klogdAccountFiles.normalized)) {
+    image.files.set(path, {type:'file', checksum})
+  }
+  return value
+}
+
+test('signed December package identities and installed account files on both platforms pass the current release policy', () => {
   for (const name of runtimeUpdates) {
     const version = ['libssl3', 'libcrypto3'].includes(name) ? '3.5.10-r0' : '1.37.0-r31'
     assert.ok(releaseBaseline.world.includes(`${name}=${version}`), `missing pin for ${name}`)
   }
-  const result = evaluateOsInventory(decemberInventory(database, releaseBaseline))
+  const result = evaluateOsInventory(upgradedDecemberInventory())
   assert.equal(result.status, 'pass-with-unknown-origins')
   assert.deepEqual(result.platforms.map(p => [p.platform, p.packages]), [['linux/amd64',16], ['linux/arm64',16]])
-  assert.deepEqual(result.modifiedFiles, ['etc/shadow'])
+  assert.deepEqual(result.modifiedFiles, ['etc/group', 'etc/passwd', 'etc/shadow'])
+})
+
+test('both release architectures reject account drift and the actual unnormalized December 3 shadow', () => {
+  for (const platform of ['linux/amd64', 'linux/arm64']) {
+    for (const [path, checksum] of Object.entries({
+      'etc/group':apkSum('unexpected group membership'), 'etc/passwd':apkSum('unexpected login shell'),
+      'etc/shadow':december.klogdAccountFiles.december3Shadow,
+    })) {
+      const value = upgradedDecemberInventory()
+      value.images.find(image => image.platform === platform).files.set(path, {type:'file', checksum})
+      assert.throws(() => evaluateOsInventory(value), error => error.message.includes(`${platform} reviewed modification no longer matches: ${path}`))
+    }
+  }
 })
 // The 74cf0d0 release (2026-11-10): zlib 1.4-r0 and musl 1.2.5-r24 with the base's own CA bundle 20260909-r0.
 const releasedPolicy = publishedPolicy(['ca-certificates-bundle'])
@@ -499,7 +523,9 @@ test('runtime Dockerfile installs exactly the reviewed package pins at build tim
   assert.ok(runtime.startsWith(`\nFROM ${releaseBaseline.baseImage}\n`))
   const apk = runtime.replace(/\\\n\s*/g, ' ').split('\n').filter(line => /\bapk\b/.test(line) && !line.trimStart().startsWith('#'))
   assert.equal(apk.length, 1)
-  const [run, program, action, flag, ...packages] = apk[0].trim().split(/\s+/)
+  const [install, ...postInstall] = apk[0].trim().split(' && ')
+  assert.deepEqual(postInstall, ["sed -i -E 's/^klogd:!:[0-9]+:/klogd:!:20788:/' /etc/shadow"])
+  const [run, program, action, flag, ...packages] = install.split(/\s+/)
   assert.deepEqual([run, program, action, flag], ['RUN', 'apk', 'add', '--no-cache'])
   assert.deepEqual(packages.sort(), releaseBaseline.world.filter(item => item.includes('=')).map(item => `'${item}'`).sort())
   const code = runtime.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n')
