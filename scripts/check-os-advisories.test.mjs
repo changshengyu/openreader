@@ -523,7 +523,7 @@ test('runtime Dockerfile installs exactly the reviewed package pins at build tim
   assert.ok(runtime.startsWith(`\nFROM ${releaseBaseline.baseImage}\n`))
   const apk = runtime.replace(/\\\n\s*/g, ' ').split('\n').filter(line => /\bapk\b/.test(line) && !line.trimStart().startsWith('#'))
   assert.equal(apk.length, 1)
-  const [install, ...postInstall] = apk[0].trim().split(' && ')
+  const [install, ...postInstall] = apk[0].trim().split(/\s+&&\s+/)
   assert.deepEqual(postInstall, ["sed -i -E 's/^klogd:!:[0-9]+:/klogd:!:20788:/' /etc/shadow"])
   const [run, program, action, flag, ...packages] = install.split(/\s+/)
   assert.deepEqual([run, program, action, flag], ['RUN', 'apk', 'add', '--no-cache'])
