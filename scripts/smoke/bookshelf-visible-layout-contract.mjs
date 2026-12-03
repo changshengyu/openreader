@@ -23,6 +23,7 @@ function shelfBooks() {
     {
       id: 1,
       title: 'A.B 精确标题',
+      sourceId: 11,
       author: '甲作者',
       chapterCount: 12,
       categoryIds: [7],
@@ -34,6 +35,7 @@ function shelfBooks() {
     {
       id: 2,
       title: '文学分组第二本',
+      sourceId: 11,
       author: '乙作者',
       chapterCount: 8,
       categoryIds: [7],
@@ -53,6 +55,7 @@ function shelfBooks() {
     {
       id: 4,
       title: '未分组书籍',
+      sourceId: 11,
       author: '丁作者',
       chapterCount: 4,
       shelfOrderAt: '2026-08-02T02:00:00Z',
@@ -60,6 +63,7 @@ function shelfBooks() {
     {
       id: 5,
       title: '普通书籍',
+      sourceId: 11,
       author: '戊作者',
       chapterCount: 3,
       categoryIds: [8],

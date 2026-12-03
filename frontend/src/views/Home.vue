@@ -141,7 +141,7 @@ const groupItems = computed(() => visibleBookGroups(bookshelf.bookGroups, booksh
 const sortedBooks = computed(() => sortByShelfOrder(Array.isArray(bookshelf.books) ? bookshelf.books : [], reader.progressByBook))
 const displayedBooks = computed(() => {
   const filtered = filterBooksByBookGroup(sortedBooks.value, selectedGroup.value)
-  return filterShelfBooksByEditQuery(filtered, showBookEditButton.value ? shelfKeyword.value : '')
+  return filterShelfBooksByEditQuery(filtered, shelfKeyword.value)
 })
 
 const isMobileShelf = computed(() => shouldUseMiniInterface(reader.pageMode, windowWidth.value))
