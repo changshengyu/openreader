@@ -262,11 +262,23 @@
     }
   },
   "modifiedFiles": {
+    "etc/group": {
+      "package": "alpine-baselayout-data",
+      "packageChecksum": "Q12Otk4M39fP2Zjkobu0nC9FvlRI0=",
+      "checksum": "Q1E8gqOry1jpitoK2AxbayLHrB9VI=",
+      "reason": "the signed BusyBox 1.37.0-r31 upgrade creates the klogd system group"
+    },
+    "etc/passwd": {
+      "package": "alpine-baselayout-data",
+      "packageChecksum": "Q1r+bLonZkAyBix/HLgSeDsez22Zs=",
+      "checksum": "Q1d0vuVyDnk0hikFxh9ya3DKV2epw=",
+      "reason": "the signed BusyBox 1.37.0-r31 upgrade creates klogd with /dev/null home and /sbin/nologin shell"
+    },
     "etc/shadow": {
       "package": "alpine-baselayout-data",
       "packageChecksum": "Q1miRFe6MuYCWAiVxqiFzhddegBq4=",
-      "checksum": "Q1/czoE9mjqif//PBxJtLeq/F8sFc=",
-      "reason": "the official alpine:3.23.6 rootfs rewrites account entries after installing alpine-baselayout-data"
+      "checksum": "Q15ZrsOjrFmbN8/CsSfvG3nVNIGlc=",
+      "reason": "the official base shadow plus the locked klogd entry from the BusyBox upgrade, dated to the signed package build day"
     }
   },
   "unlistedOrigins": {

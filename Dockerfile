@@ -29,10 +29,13 @@ FROM alpine:3.23.6@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100
 # Apply the v3.23 maintenance packages to the pinned 3.23.6 base. The release
 # check verifies the signed package identities on both platforms. Keep this
 # layer before the build metadata so validation and publication can reuse it.
+# BusyBox's upgrade creates a locked klogd account. Use the signed package's
+# build day (2026-12-01) for its shadow date so the whole file can be pinned.
 RUN apk add --no-cache \
     'busybox=1.37.0-r31' 'busybox-binsh=1.37.0-r31' 'ssl_client=1.37.0-r31' \
     'libcrypto3=3.5.10-r0' 'libssl3=3.5.10-r0' \
-    'zlib=1.4-r0' 'musl=1.2.5-r24' 'musl-utils=1.2.5-r24' 'ca-certificates-bundle=20261020-r0'
+    'zlib=1.4-r0' 'musl=1.2.5-r24' 'musl-utils=1.2.5-r24' 'ca-certificates-bundle=20261020-r0' \
+    && sed -i -E 's/^klogd:!:[0-9]+:/klogd:!:20788:/' /etc/shadow
 ARG BUILD_DATE=unknown
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="OpenReader" \
